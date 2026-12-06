@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>YurtSpace AI Receptionist</title>
+    <meta name="description" content="An AI receptionist that answers a salon's phone and turns calls into confirmed bookings. Built on Twilio Conversation Relay and Claude." />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <span class="logo">yurt<b>Space</b></span>
+      <span class="tag">AI Receptionist · Twilio Voice AI Hackathon</span>
+    </header>
+
+    <main class="grid">
+      <section class="card hero">
+        <p class="eyebrow">Luna Hair Studio · Austin, TX (demo salon)</p>
+        <h1>Every call answered.<br />Every booking in the calendar.</h1>
+        <p class="lead">
+          Independent salons miss calls all day: their hands are busy with a client. The YurtSpace AI receptionist picks up, checks the real calendar, books, moves or cancels
+          appointments, texts a deposit link to stop no-shows, speaks Spanish, and passes the call to a person when it should.
+        </p>
+
+        <div class="call">
+          <div>
+            <p class="label">Call the receptionist</p>
+            <a id="phone" class="phone" href="#">…</a>
+          </div>
+          <form id="callme" class="callme">
+            <label class="label" for="callme-phone">Or get a call (US / Canada)</label>
+            <div class="row">
+              <input id="callme-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(512) 555-0123" required />
+              <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <button class="btn" type="submit">Call me</button>
+            </div>
+            <p id="callme-status" class="note" role="status"></p>
+          </form>
+        </div>
+
+        <details class="try" open>
+          <summary>Things to try</summary>
+          <ul>
+            <li>"Can I get a women's haircut Thursday afternoon?" then change your mind mid-answer.</li>
+            <li>"I'd like balayage with Sofia this weekend." A deposit link is texted to hold it.</li>
+            <li>Call again from the same phone: it remembers you and your booking. "Can I move it to Friday?"</li>
+            <li>"¿Puedo hacer una cita en español?"</li>
+            <li>"I had a reaction to the color last time." It hands you to a person. Press 0 anytime for the team.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="card live">
+        <div class="live-head">
+          <h2>Live calls</h2>
+          <span id="dot" class="dot" title="connecting"></span>
+        </div>
+        <p class="note">What the receptionist hears, says and does, as it happens. Phone numbers are masked.</p>
+        <div id="calls" class="calls"><p class="empty">No calls yet. Call the number and watch here.</p></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      Twilio Conversation Relay · Claude · YurtSpace booking engine ·
+      <a href="https://github.com/oyunkhand/yurtspace-ai-receptionist">Source (MIT)</a>
+    </footer>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

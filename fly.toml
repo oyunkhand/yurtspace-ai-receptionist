@@ -1,0 +1,19 @@
+# fly launch --copy-config --no-deploy && fly secrets set TWILIO_ACCOUNT_SID=… && fly deploy
+app = "yurtspace-ai-receptionist"
+primary_region = "dfw"
+
+[build]
+
+[env]
+  PORT = "8080"
+  BACKEND = "demo"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # One always-on machine: calls hold a WebSocket and the demo state lives in memory.
+  auto_stop_machines = "off"
+  min_machines_running = 1
+
+[[vm]]
+  memory = "512mb"
