@@ -1,0 +1,26 @@
+# Production on the YurtSpace server, next to Slotly. nginx (host) terminates TLS for
+# ai.yurtspace.co and proxies to 127.0.0.1:8090 (deploy/nginx-ai-yurtspace.conf).
+#   cd deploy && docker compose up -d --build
+name: yurtspace-ai
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      NODE_ENV: production
+      PORT: "8080"
+    ports:
+      - "127.0.0.1:8090:8080"
+    volumes:
+      - app-data:/app/data
+    # The server is small and runs Slotly too: keep this one bounded.
+    mem_limit: 320m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  app-data:

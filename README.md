@@ -88,6 +88,8 @@ In the Twilio Console, set your number's **A call comes in** webhook to `POST ht
 
 `Dockerfile` and `fly.toml` are included: `fly launch --copy-config`, `fly secrets set …`, `fly deploy`. Run one always-on instance (calls hold a WebSocket).
 
+On your own server (how the live demo runs): `deploy/` holds a Docker Compose service bound to `127.0.0.1:8090` and an nginx site with WebSocket upgrade for `/relay` and unbuffered SSE for `/api/events`. One-time setup: point a DNS A record at the server, get a certificate with `certbot certonly --webroot`, and copy `deploy/nginx-ai-yurtspace.conf` to `/etc/nginx/conf.d/` (change the domain). After that, `deploy/deploy.sh user@your-server -i key.pem` builds locally, syncs, and restarts the container.
+
 ### Connect to YurtSpace
 
 Set `BACKEND=yurtspace`, `YURTSPACE_URL`, `YURTSPACE_VOICE_SECRET` (the same value as `VOICE_AGENT_SECRET` in YurtSpace) and `BUSINESS_SLUG`. The business needs the AI receptionist turned on in YurtSpace. The contract is in [src/backend/yurtspace.ts](src/backend/yurtspace.ts).
