@@ -169,7 +169,9 @@ export async function buildServer(deps: ServerDeps) {
   // Demo checkout and booking pages (the YurtSpace backend links to YurtSpace's own pages).
   if (backend instanceof DemoBackend) {
     const page = (title: string, body: string) =>
-      `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="stylesheet" href="/style.css"></head><body><main class="card narrow">${body}</main></body></html>`;
+      `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap"><link rel="stylesheet" href="/style.css"></head><body>` +
+      `<header class="top"><a class="logo" href="/"><svg viewBox="4 8 56 56" aria-hidden="true"><path d="M6 31Q32 4 58 31Z" fill="currentColor"/><rect x="10" y="33" width="44" height="21" rx="2" fill="currentColor"/><rect x="27" y="38" width="10" height="16" rx="1.5" fill="#FFA9A1"/></svg><span>Yurtspace</span></a></header>` +
+      `<main class="card narrow">${body}</main></body></html>`;
     app.get("/demo/deposit/:id", async (req, reply) => {
       const a = backend.appointment((req.params as { id: string }).id);
       if (!a) return reply.code(404).type("text/html").send(page("Not found", "<h1>Booking not found</h1>"));
