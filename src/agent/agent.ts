@@ -139,19 +139,19 @@ export class VoiceAgent {
         if (controller.signal.aborted) {
           const heard = (this.heard ?? spoken).trim();
           if (heard) this.messages.push({ role: "assistant", content: [{ type: "text", text: `${heard}—` }] });
-          return { status: "interrupted", spoken: spokenTotal + heard };
+          return { status: "interrupted", spoken: joinSpoken(spokenTotal, heard) };
         }
         throw error;
       }
       this.track(message.usage);
-      spokenTotal += spoken;
+      spokenTotal = joinSpoken(spokenTotal, spoken);
 
       if (message.stop_reason === "refusal") {
         this.controller = null;
         const line = "I'm sorry, I can't help with that one myself. Let me connect you with someone from the team.";
         speaker.token(line);
         speaker.endTurn();
-        return { status: "done", spoken: spokenTotal + line, action: { kind: "transfer", summary: "The caller asked something the AI receptionist couldn't answer." } };
+        return { status: "done", spoken: joinSpoken(spokenTotal, line), action: { kind: "transfer", summary: "The caller asked something the AI receptionist couldn't answer." } };
       }
 
       this.messages.push({ role: "assistant", content: message.content });
@@ -168,7 +168,7 @@ export class VoiceAgent {
         const f = this.opts.filler();
         speaker.token(f);
         speaker.endTurn();
-        spokenTotal += f;
+        spokenTotal = joinSpoken(spokenTotal, f);
       }
 
       let action: CallAction | undefined;
@@ -212,7 +212,7 @@ export class VoiceAgent {
     const line = "Sorry, this is taking me longer than it should. Let me connect you with the team.";
     speaker.token(line);
     speaker.endTurn();
-    return { status: "done", spoken: spokenTotal + line, action: { kind: "transfer", summary: "The AI receptionist needed too many steps for this request." } };
+    return { status: "done", spoken: joinSpoken(spokenTotal, line), action: { kind: "transfer", summary: "The AI receptionist needed too many steps for this request." } };
   }
 
   private track(u: Anthropic.Usage) {
@@ -228,6 +228,9 @@ export class VoiceAgent {
  * question doesn't pay the cold start. Skipped when the same prefix was warmed in the last
  * 4 minutes: real calls keep it warm then (the cache lives 5 minutes).
  */
+/** Joins separately spoken pieces ("One sec." + "For Tuesday…") into one readable transcript line. */
+const joinSpoken = (a: string, b: string) => (!a || !b || /\s$/.test(a) || /^\s/.test(b) ? a + b : `${a} ${b}`);
+
 const warmedAt = new Map<string, number>();
 export async function prewarm(client: Pick<Anthropic, "messages">, opts: { key: string; modelId: string; effort: AgentOptions["effort"]; thinking?: AgentOptions["thinking"]; system: Anthropic.TextBlockParam[] }) {
   const last = warmedAt.get(opts.key) ?? 0;

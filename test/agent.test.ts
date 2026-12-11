@@ -30,7 +30,7 @@ describe("VoiceAgent", () => {
     const r = await s.agent.respond("Anything Thursday?", s.speaker);
     expect(s.runBackendTool).toHaveBeenCalledWith("find_available_times", expect.anything());
     expect(s.spoken.join("")).toBe("One sec.I have 2 PM free.");
-    expect(r.spoken).toBe("One sec.I have 2 PM free.");
+    expect(r.spoken).toBe("One sec. I have 2 PM free.");
     const toolResult = s.requests[1]!.messages.at(-1)!;
     expect(JSON.stringify(toolResult.content)).toContain("tool_result");
   });
