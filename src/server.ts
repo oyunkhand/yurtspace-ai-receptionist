@@ -12,6 +12,7 @@ import { DemoBackend } from "./backend/demo.js";
 import type { BookingBackend, SessionInfo } from "./backend/types.js";
 import { YurtSpaceBackend } from "./backend/yurtspace.js";
 import type { Config } from "./config.js";
+import { registerDemoCaller } from "./demo/caller.js";
 import { CallEvents } from "./events.js";
 import type { Logger } from "./logger.js";
 import { CallSession } from "./relay/session.js";
@@ -39,7 +40,7 @@ export async function buildServer(deps: ServerDeps) {
     deps.backend ??
     (config.BACKEND === "yurtspace"
       ? new YurtSpaceBackend({ baseUrl: config.YURTSPACE_URL!, secret: config.YURTSPACE_VOICE_SECRET!, slug: config.BUSINESS_SLUG })
-      : new DemoBackend({ statePath: "data/demo-state.json", publicUrl: config.PUBLIC_URL }));
+      : new DemoBackend({ statePath: "data/demo-state.json", publicUrl: config.PUBLIC_URL, sms: config.SMS_ENABLED }));
   const model = deps.model ?? anthropicModel(anthropic ?? new Anthropic());
   const telephony = deps.telephony ?? createTelephony(config, log);
   const events = new CallEvents();
@@ -135,6 +136,8 @@ export async function buildServer(deps: ServerDeps) {
     socket.on("close", () => void session.onClose());
     socket.on("error", (err) => log.warn({ err }, "relay socket error"));
   });
+
+  registerDemoCaller(app, config, log, anthropic ?? null);
 
   // ─── Demo page API ─────────────────────────────────────────────────────
 

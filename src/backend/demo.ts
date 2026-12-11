@@ -90,7 +90,7 @@ export class DemoBackend implements BookingBackend {
   private state: State;
 
   constructor(
-    private readonly opts: { statePath?: string; publicUrl: string; now?: () => Date } = { publicUrl: "http://localhost:8080" },
+    private readonly opts: { statePath?: string; publicUrl: string; now?: () => Date; sms?: boolean } = { publicUrl: "http://localhost:8080" },
   ) {
     this.state = this.load();
   }
@@ -185,6 +185,7 @@ export class DemoBackend implements BookingBackend {
   }
 
   private depositFor(serviceIds: string[]) {
+    if (this.opts.sms === false) return 0; // the deposit link goes out by text
     const total = this.services(serviceIds).reduce((n, s) => n + s.priceCents, 0);
     return total >= DEPOSIT_FROM_CENTS ? Math.round((total * DEPOSIT_PCT) / 100) : 0;
   }
@@ -243,7 +244,9 @@ export class DemoBackend implements BookingBackend {
       "Booking rules:",
       `  Clients can book from ${MIN_LEAD_MIN} minutes ahead up to ${MAX_ADVANCE_DAYS} days ahead.`,
       `  Free cancellation up to ${CANCEL_WINDOW_H} hours before the visit; later cancellations go to a team member.`,
-      `  Bookings of ${money(DEPOSIT_FROM_CENTS)} or more need a ${DEPOSIT_PCT}% deposit by card through a secure link we text; the rest is paid at the visit. Otherwise payment is at the visit.`,
+      this.opts.sms === false
+        ? "  Payment is at the visit. Text messages aren't available on this line: never offer to text anything, and set text_confirmation to false."
+        : `  Bookings of ${money(DEPOSIT_FROM_CENTS)} or more need a ${DEPOSIT_PCT}% deposit by card through a secure link we text; the rest is paid at the visit. Otherwise payment is at the visit.`,
     ];
     return { slug: "luna-hair-studio", name: "Luna Hair Studio", timezone: TZ, knowledge: lines.join("\n"), instructions: "When someone books a haircut, you may mention once that a blowout can be added. Never pressure." };
   }
@@ -324,10 +327,10 @@ export class DemoBackend implements BookingBackend {
       };
     }
     return {
-      result: { status: "confirmed", appointment_id: a.id, summary, price: money(price), texted_confirmation: input.text_confirmation },
+      result: { status: "confirmed", appointment_id: a.id, summary, price: money(price), texted_confirmation: input.text_confirmation && this.opts.sms !== false },
       booked: { appointmentId: a.id, summary, priceCents: price },
       clientId: client.id,
-      ...(input.text_confirmation ? { textLink: { url: `${this.opts.publicUrl}/demo/booking/${a.id}`, reason: "manage" as const } } : {}),
+      ...(input.text_confirmation && this.opts.sms !== false ? { textLink: { url: `${this.opts.publicUrl}/demo/booking/${a.id}`, reason: "manage" as const } } : {}),
     };
   }
 

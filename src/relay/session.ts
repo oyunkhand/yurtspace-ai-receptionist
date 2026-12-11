@@ -195,7 +195,7 @@ export class CallSession {
         this.actions.push(`Cancelled: ${JSON.stringify(outcome.result)}`);
       }
     }
-    if (outcome.textLink) void this.textLink(outcome.textLink, outcome.booked?.summary);
+    if (outcome.textLink && this.deps.config.SMS_ENABLED) void this.textLink(outcome.textLink, outcome.booked?.summary);
     return { result: outcome.result, isError: outcome.isError };
   }
 
@@ -269,7 +269,7 @@ export class CallSession {
     };
     await this.deps.backend.logCall(log).catch((error) => this.deps.log.error({ err: error }, "call log failed"));
     const { OWNER_PHONE, OWNER_SMS_SUMMARY } = this.deps.config;
-    if (OWNER_PHONE && OWNER_SMS_SUMMARY && this.direction === "inbound") {
+    if (OWNER_PHONE && OWNER_SMS_SUMMARY && this.deps.config.SMS_ENABLED && this.direction === "inbound") {
       const icon = { booked: "✅", rescheduled: "🔁", cancelled: "❌", transferred: "📞", message: "📝", info: "ℹ️" }[this.outcome];
       await this.deps.telephony.sendSms(OWNER_PHONE, `${icon} AI receptionist (${maskPhone(this.callerPhone)}, ${seconds}s): ${summary}`).catch(() => undefined);
     }

@@ -14,12 +14,12 @@ Independent salons lose money on the phone. The stylist is mid-cut, the phone ri
 The receptionist answers every call, 24/7, in English or Spanish, and does the work rather than taking a message:
 
 - **Books, moves and cancels real appointments** in the salon's calendar: it checks live availability, offers two or three good times, confirms the details, and books.
-- **Stops no-shows**: services of $100 or more are held with a deposit link it texts during the call (Stripe in YurtSpace; a demo page here).
 - **Knows returning callers** by caller ID: "Hi Jane, welcome back!", their upcoming appointments, their usual service.
 - **Handles real conversations**: interruptions (barge-in) mid-sentence, callers changing their minds, wandering requests.
 - **Switches to Spanish** mid-call when the caller does.
-- **Hands off to a person** for complaints, refunds, allergies or anything it shouldn't handle: it rings the owner and texts them a one-line summary first. Press **0** anytime.
-- **Texts the owner after every call**: "✅ Jane booked balayage with Sofia, Saturday 2 PM ($220), deposit link sent."
+- **Hands off to a person** for complaints, refunds, allergies or anything it shouldn't handle: it rings the owner. Press **0** anytime.
+
+Texting (deposit links, booking confirmations, an after-call note to the owner) is built in but switched off with `SMS_ENABLED=false` until the number is registered for A2P 10DLC; the hosted demo runs with it off, so the receptionist never offers a text there.
 
 ## How it works
 
@@ -47,7 +47,6 @@ sequenceDiagram
     S-->>T: {type: "end", handoffData}
     T->>S: POST /voice/action → hang up or <Dial> owner
     S->>Y: call log, note on client
-    S-->>C: SMS: deposit link / confirmation
 ```
 
 | Part | What it does |

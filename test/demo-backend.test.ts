@@ -44,6 +44,16 @@ describe("DemoBackend", () => {
     expect(second.result).toMatchObject({ error: "time_not_available" });
   });
 
+  it("with texting off, asks for no deposit, sends no link and says so in the rules", async () => {
+    const b = new DemoBackend({ publicUrl: "https://demo.test", now: () => NOW, sms: false });
+    const s = await b.startSession({ callSid: "CA1", callerPhone: "+15125550111" });
+    expect(s.business.knowledge).toMatch(/never offer to text/);
+    const r = (await call(b, "find_available_times", { service_ids: ["sv_balayage"], date: "2026-12-11", staff_id: null })).result as { times: { time: string }[] };
+    const booked = await call(b, "book_appointment", { service_ids: ["sv_balayage"], staff_id: null, date: "2026-12-11", time: r.times[0]!.time, first_name: "Nora", last_name: null, text_confirmation: true });
+    expect(booked.result).toMatchObject({ status: "confirmed", texted_confirmation: false });
+    expect(booked.textLink).toBeUndefined();
+  });
+
   it("confirms small bookings without a deposit", async () => {
     const b = make();
     const r = (await call(b, "find_available_times", { service_ids: ["sv_cut_m"], date: "2026-12-10", staff_id: "st_diego" })).result as { times: { time: string }[] };

@@ -71,3 +71,18 @@ describe("voice webhooks", () => {
     expect(bot.statusCode).toBe(400);
   });
 });
+
+describe("demo caller", () => {
+  it("answers quickly after a question and waits otherwise", async () => {
+    const { replyDelay } = await import("../src/demo/caller.js");
+    expect(replyDelay("Which one works for you?")).toBeLessThan(2000);
+    expect(replyDelay("One sec, let me check.")).toBeGreaterThan(3000);
+  });
+
+  it("reads the persona's language tag and END", async () => {
+    const { parseCallerReply } = await import("../src/demo/caller.js");
+    expect(parseCallerReply("EN: Hi, do you have anything Tuesday?")).toEqual({ lang: "en-US", text: "Hi, do you have anything Tuesday?" });
+    expect(parseCallerReply("ES: ¿Puedo hablar en español?")).toEqual({ lang: "es-US", text: "¿Puedo hablar en español?" });
+    expect(parseCallerReply("END")).toBeNull();
+  });
+});

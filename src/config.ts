@@ -27,8 +27,8 @@ const schema = z
     /** Claude model. YurtSpace runs its receptionist on Haiku 5.5: fast and low-cost. */
     AI_MODEL: z.string().default("claude-haiku-5-5"),
     AI_EFFORT: z.enum(["low", "medium", "high"]).default("low"),
-  /** off = no thinking: the fastest first word on the phone. adaptive = Claude decides. */
-  AI_THINKING: z.enum(["adaptive", "off"]).default("off"),
+    /** off = no thinking: the fastest first word on the phone. adaptive = Claude decides. */
+    AI_THINKING: z.enum(["adaptive", "off"]).default("off"),
 
     /** demo: a built-in sample salon. yurtspace: a real business on YurtSpace. */
     BACKEND: z.enum(["demo", "yurtspace"]).default("demo"),
@@ -40,6 +40,9 @@ const schema = z
     /** Where "talk to a person" goes, and who gets the after-call summary text. */
     OWNER_PHONE: e164,
     OWNER_SMS_SUMMARY: bool(true),
+    /** Text messages (deposit links, confirmations, owner summaries). Off until the number is
+     * registered for A2P 10DLC: the receptionist then never offers a text and asks for no deposit. */
+    SMS_ENABLED: bool(true),
 
     TTS_PROVIDER: z.string().default("Google"),
     VOICE_EN: z.string().default("en-US-Chirp3-HD-Aoede"),
@@ -55,6 +58,13 @@ const schema = z
     CALL_ME_TOTAL_PER_DAY: z.coerce.number().int().default(60),
     /** Secret for signing the per-call WebSocket token. Random per boot when unset. */
     SESSION_SECRET: opt,
+
+    /** Scripted caller for recording the demo video (src/demo/caller.ts). Off when unset. */
+    DEMO_CALLER_KEY: opt,
+    /** ElevenLabs voice the scripted caller speaks with (through Conversation Relay). */
+    DEMO_CALLER_VOICE: z.string().default("cgSgspJ2msm6clMCkdW9"),
+    /** The second Twilio number the scripted call comes from. */
+    DEMO_CALLER_NUMBER: e164,
   })
   .superRefine((env, ctx) => {
     if (env.BACKEND === "yurtspace" && (!env.YURTSPACE_URL || !env.YURTSPACE_VOICE_SECRET)) {

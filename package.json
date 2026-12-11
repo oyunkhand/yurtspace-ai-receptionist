@@ -16,7 +16,8 @@
     "chat": "tsx --env-file-if-exists=.env scripts/chat.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "smoke": "tsx --env-file-if-exists=.env scripts/smoke.ts"
+    "smoke": "tsx --env-file-if-exists=.env scripts/smoke.ts",
+    "demo:call": "tsx --env-file-if-exists=.env scripts/demo-call.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
